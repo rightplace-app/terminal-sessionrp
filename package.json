@@ -1,0 +1,8 @@
+{
+  "name": "@rightplace-internal/terminal-session-development",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "rprp applet dev"
+  }
+}

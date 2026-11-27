@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 2,
+  "runtime": "portable",
+  "id": "@rightplace/terminal-session",
+  "version": "0.3.0",
+  "package": {
+    "sdkVersion": "^0.1.0",
+    "minHostVersion": "1.0.0-rc.20",
+    "publisher": {
+      "name": "RightPlace"
+    },
+    "requiresPlatformApi": {
+      "methods": 1
+    }
+  },
+  "name": "Terminal Session",
+  "author": "RightPlace Team",
+  "icon": "SquareTerminal",
+  "color": "#3b82f6",
+  "category": "Development",
+  "description": "Persistent terminal sessions per project. Renders the cp'd SidecarTerminal / ActiveTerminal stack shared with the SSH bundle; spawns through cmd_pty_spawn directly (host webview = bundle webview).",
+  "agent_instruction": "Manage persistent terminal sessions scoped to a project. Each session is spawned through the host's cmd_pty_spawn engine and rendered by the shared SidecarTerminal (mac GPU) / ActiveTerminal (xterm.js) stack — the same component the SSH applet uses. Use the resource.get tool to read a session resource's config (cwd, shell, history limits); session IO and process lifecycle are driven via host-side terminal events rather than agent-callable tools today.",
+  "maturity": "stable",
+  "published": true,
+  "defaultTabType": "terminal",
+  "resourceTypes": [
+    "terminal_session"
+  ],
+  "scopes": [
+    "terminal:read",
+    "terminal:write",
+    "terminal:execute",
+    "events:emit",
+    "resources:read",
+    "system:sidecar",
+    "native:capabilities"
+  ],
+  "nativeCapabilities": {
+    "browserIsolatedMethods": [
+      "@rightplace/terminal-session.health",
+      "@rightplace/terminal-session.getResourceContext"
+    ]
+  },
+  "categories": [
+    {
+      "id": "session",
+      "label": "Session"
+    },
+    {
+      "id": "io",
+      "label": "I/O"
+    },
+    {
+      "id": "process",
+      "label": "Process"
+    },
+    {
+      "id": "events",
+      "label": "Events"
+    }
+  ],
+  "methods": [
+    {
+      "name": "@rightplace/terminal-session.health",
+      "category": "session",
+      "permission": "terminal:read",
+      "defaultEnabled": true,
+      "description": "Liveness probe for terminal-session sidecar registration. Returns ok + applet id + sidecar pid + node version + timestamp. No params required.",
+      "handler": "backend",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "returnsSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "appletId": {
+            "type": "string"
+          },
+          "pid": {
+            "type": "integer"
+          },
+          "nodeVersion": {
+            "type": "string"
+          },
+          "serverTs": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "appletId",
+          "pid",
+          "nodeVersion",
+          "serverTs"
+        ],
+        "additionalProperties": false
+      },
+      "tags": [
+        "kind:getter",
+        "safety:read-only",
+        "metadata",
+        "health"
+      ]
+    },
+    {
+      "name": "@rightplace/terminal-session.getResourceContext",
+      "category": "session",
+      "permission": "terminal:read",
+      "defaultEnabled": true,
+      "description": "Custom `rprp context resource` body for a terminal_session resource — shell type, cwd, history limits.",
+      "handler": "backend",
+      "paramsSchema": {
+        "type": "object",
+        "properties": {
+          "resourceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "resourceId"
+        ],
+        "additionalProperties": false
+      },
+      "returnsSchema": {
+        "type": "object",
+        "properties": {
+          "markdown": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "markdown"
+        ],
+        "additionalProperties": false
+      },
+      "tags": [
+        "kind:getter",
+        "safety:read-only",
+        "metadata",
+        "context"
+      ]
+    }
+  ],
+  "events": {
+    "publishes": [],
+    "subscribes": [
+      "resource-updated"
+    ]
+  },
+  "outboundUrl": [],
+  "folderTemplate": "rightplace/terminal-sessions/{slug}",
+  "addForm": {
+    "fields": [
+      {
+        "id": "name-env",
+        "type": "rp-name-env",
+        "key": "_meta",
+        "label": ""
+      },
+      {
+        "id": "cwd",
+        "type": "rp-text-folder",
+        "key": "cwd",
+        "label": "Working Directory (optional)",
+        "placeholder": "e.g. /Users/ryan/project"
+      },
+      {
+        "id": "inputLimitMb",
+        "type": "number",
+        "key": "inputLimitMb",
+        "label": "Input History Limit (MB)",
+        "defaultValue": 2,
+        "validation": {
+          "min": 1,
+          "max": 100
+        }
+      },
+      {
+        "id": "outputLimitMb",
+        "type": "number",
+        "key": "outputLimitMb",
+        "label": "Output History Limit (MB)",
+        "defaultValue": 5,
+        "validation": {
+          "min": 1,
+          "max": 100
+        }
+      }
+    ]
+  },
+  "frontend": {
+    "entry": "dist/index.js",
+    "mount": "mount"
+  },
+  "widgetPanels": [
+    {
+      "id": "terminal-widget",
+      "label": "Terminal",
+      "iconName": "SquareTerminal",
+      "matchType": "terminal",
+      "exportName": "WidgetPanel",
+      "order": 50
+    }
+  ],
+  "tools": [
+    "@rightplace/terminal-session.health"
+  ],
+  "toolVersion": "2026-05-08-000000",
+  "skills": [],
+  "portable": {
+    "profile": "portable-wasm-v1",
+    "methodsEntry": "dist/methods.wasm"
+  }
+}
