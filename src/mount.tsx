@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { Button, ConfirmProvider, ToastProvider } from "@rightplace/ui";
 import type { AppletCtx } from "@rightplace/applet-sdk/v2";
+import TerminalPreferences from "./TerminalPreferences";
 import BundleTerminalPage from "@shared/terminal/BundleTerminalPage";
 
 const APPLET_ID = "@rightplace/terminal-session";
@@ -84,6 +85,11 @@ function showInPane(view: SessionView, pane: Pane, focus: boolean) {
 }
 
 export function mount(container: HTMLElement, ctx: MountCtxLike): MountReturn {
+  if (ctx.tabPath === "/settings/terminal") {
+    const root = createRoot(container);
+    root.render(<ToastProvider><TerminalPreferences ctx={ctx} /></ToastProvider>);
+    return { unmount: () => root.unmount() };
+  }
   if (ctx.tabPath === "settings" || ctx.tabPath === "agent" || ctx.tabPath === "automate") {
     return { unmount: () => {} };
   }

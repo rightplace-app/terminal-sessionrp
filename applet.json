@@ -194,6 +194,15 @@
       }
     ]
   },
+  "globalRoutes": [
+    {
+      "path": "/settings/terminal",
+      "label": "Terminal",
+      "icon": "TerminalSquare",
+      "section": "settings",
+      "primary": false
+    }
+  ],
   "frontend": {
     "entry": "dist/index.js",
     "mount": "mount"
